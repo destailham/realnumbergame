@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Master: Real Number System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .opt-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .opt-btn:hover:not(:disabled) { background: #334155; transform: translateX(8px); border-color: #6366f1; }
+        .correct-anim { background: #065f46 !important; border-color: #10b981 !important; color: #ecfdf5 !important; }
+        .wrong-anim { background: #7f1d1d !important; border-color: #ef4444 !important; color: #fef2f2 !important; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full">
+        <div class="glass rounded-[2rem] p-8 md:p-12 shadow-2xl relative overflow-hidden">
+            
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h1 class="text-4xl font-800 bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Real Number System</h1>
+                    <p class="text-slate-400 mt-2 font-medium" id="level-tag">Misi 1 dari 10</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs uppercase tracking-widest text-slate-500 font-bold">Akurasi Skor</p>
+                    <p class="text-2xl font-bold text-indigo-400" id="score-text">0%</p>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mb-12 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-cyan-500 h-full w-0 transition-all duration-700"></div>
+            </div>
+
+            <div id="quiz-screen">
+                <div class="mb-10">
+                    <h2 id="question-text" class="text-2xl md:text-3xl font-semibold leading-tight text-slate-100">Loading...</h2>
+                </div>
+
+                <div id="options-container" class="grid gap-4 mb-10">
+                    </div>
+
+                <div id="explanation-box" class="hidden translate-y-4 transition-all duration-500">
+                    <div class="p-6 rounded-2xl bg-slate-800/50 border border-slate-700">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span id="status-icon" class="text-2xl"></span>
+                            <h3 id="status-title" class="font-bold text-xl"></h3>
+                        </div>
+                        <div id="explanation-content" class="text-slate-300 leading-relaxed text-sm md:text-base space-y-2">
+                            </div>
+                        <button onclick="nextQuestion()" class="mt-8 w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold transition-colors shadow-lg shadow-indigo-900/20">
+                            Lanjut ke Materi Berikutnya →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-screen" class="hidden text-center py-20">
+                <div class="inline-block p-6 rounded-full bg-indigo-500/10 mb-6">
+                    <span class="text-6xl">🏆</span>
+                </div>
+                <h2 class="text-5xl font-800 text-white mb-4">Misi Berhasil!</h2>
+                <p class="text-slate-400 text-lg mb-10 max-w-md mx-auto">Kamu telah menguasai seluruh konsep Bilangan Riil sesuai materi kurikulum.</p>
+                <button onclick="location.reload()" class="px-12 py-4 bg-white text-slate-900 rounded-2xl font-800 hover:bg-indigo-50 transition-all uppercase tracking-tighter">Main Lagi</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const bankSoal = [
+            {
+                t: "Apa saja kompetensi utama yang ingin dicapai dalam materi Real Number ini?",
+                o: ["Memahami konsep sistem riil, solusi pertidaksamaan, dan nilai mutlak", "Belajar integral dan turunan", "Hanya belajar klasifikasi angka"],
+                c: 0,
+                e: "Berdasarkan tujuan pembelajaran (Objectives), kamu diharapkan memahami konsep sistem riil serta mampu menentukan solusi pertidaksamaan dan masalah nilai mutlak[cite: 2, 3, 4, 5]."
+            },
+            {
+                t: "Berdasarkan hierarki, manakah pernyataan yang BENAR mengenai sistem bilangan?",
+                o: ["Natural Numbers adalah bagian dari Integers", "Real Numbers adalah bagian dari Rational Numbers", "Integers tidak termasuk dalam Real Numbers"],
+                c: 0,
+                e: "Sesuai diagram sistem bilangan riil, Natural Numbers (Bilangan Asli) berada di dalam Integers (Bilangan Bulat), dan semuanya bernaung di bawah Real Numbers[cite: 6, 7, 8, 9, 10]."
+            },
+            {
+                t: "Jika ada dua bilangan x dan y, maka hanya ada satu kemungkinan: x < y, x = y, atau x > y. Ini disebut?",
+                o: ["Sifat Transitivity", "Sifat Addition", "Sifat Trichotomy"],
+                c: 2,
+                e: "Sifat Trichotomy menyatakan bahwa untuk setiap dua bilangan, tepat satu dari hubungan <, =, atau > harus terpenuhi[cite: 17, 18, 19, 20]."
+            },
+            {
+                t: "Selesaikan pertidaksamaan berikut: 13 ≥ 2x - 3 ≥ 5. Berapakah nilai x?",
+                o: ["4 ≤ x ≤ 8", "13 ≥ x ≥ 5", "x ≥ 8"],
+                c: 0,
+                e: "Langkah penyelesaian: <br>1. Tambah 3 ke semua ruas: 13+3 ≥ 2x ≥ 5+3 ➔ 16 ≥ 2x ≥ 8.<br>2. Bagi semua ruas dengan 2: 8 ≥ x ≥ 4.<br>3. Maka Hp = [4, 8][cite: 34, 36, 37, 38, 39]."
+            },
+            {
+                t: "Apa yang terjadi pada tanda pertidaksamaan jika kedua sisi dikalikan dengan bilangan NEGATIF?",
+                o: ["Arah tanda harus dibalik", "Tanda tetap sama", "Tanda berubah menjadi sama dengan (=)"],
+                c: 0,
+                e: "Menurut aturan perkalian (Multiplication), jika pengali (z) adalah negatif, maka arah tanda pertidaksamaan harus dibalik (Reverse direction)[cite: 27, 33]."
+            },
+            {
+                t: "Manakah notasi interval yang tepat untuk himpunan penyelesaian {x : a < x ≤ b}?",
+                o: ["[a, b]", "(a, b]", "(a, b)"],
+                c: 1,
+                e: "Gunakan tanda kurung biasa '(' untuk simbol < (eksklusif) dan kurung siku ']' untuk simbol ≤ (inklusif). Maka notasinya adalah (a, b][cite: 29]."
+            },
+            {
+                t: "Selesaikan soal ini: -2 < 6 - 4x ≤ 8. Manakah langkah awal yang benar?",
+                o: ["Kurangi 6 dari semua ruas", "Bagi semua ruas dengan 4", "Tambah 2 ke semua ruas"],
+                c: 0,
+                e: "Langkah pertama adalah mengisolasi variabel dengan mengurangi 6 di semua ruas: -2-6 < -4x ≤ 8-6 ➔ -8 < -4x ≤ 2[cite: 43, 44]."
+            },
+            {
+                t: "Hasil akhir dari pertidaksamaan -2 < 6 - 4x ≤ 8 adalah?",
+                o: ["-1/2 ≤ x < 2", "-2 ≤ x < 1/2", "x > 2"],
+                c: 0,
+                e: "Setelah didapat -8 < -4x ≤ 2, kita bagi dengan -4 (Ingat: Balik Tanda!). Hasilnya: 2 > x ≥ -1/2 atau bisa ditulis -1/2 ≤ x < 2[cite: 45, 46, 47]."
+            },
+            {
+                t: "Dalam persamaan 2x² - 5x - 3 < 0, nilai x = -1/2 dan x = 3 disebut sebagai?",
+                o: ["Titik Pemecah (Breaking Point)", "Titik Puncak", "Variabel Bebas"],
+                c: 0,
+                e: "Titik-titik tersebut didapat dari pemfaktoran (2x + 1)(x - 3) = 0 dan digunakan sebagai pembatas daerah pada garis bilangan."
+            },
+            {
+                t: "Berdasarkan garis bilangan untuk (2x + 1)(x - 3) < 0, daerah mana yang menjadi solusi?",
+                o: ["Daerah negatif (antara -1/2 dan 3)", "Daerah positif (x > 3)", "Semua bilangan riil"],
+                c: 0,
+                e: "Karena soal meminta < 0 (kurang dari nol), maka kita mencari daerah yang bertanda negatif (-) pada garis bilangan, yaitu Hp = (-1/2, 3)[cite: 51, 57]."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const data = bankSoal[currentQ];
+            document.getElementById('level-tag').innerText = `Misi ${currentQ + 1} dari 10`;
+            document.getElementById('question-text').innerText = data.t;
+            document.getElementById('explanation-box').classList.add('hidden');
+            document.getElementById('progress-bar').style.width = `${(currentQ / bankSoal.length) * 100}%`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "opt-btn w-full text-left p-6 rounded-2xl border border-slate-700 bg-slate-800/40 font-semibold text-slate-200 shadow-sm";
+                btn.innerHTML = opt;
+                btn.onclick = () => checkAnswer(i, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            const data = bankSoal[currentQ];
+            const buttons = document.querySelectorAll('.opt-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = idx === data.c;
+            if(isCorrect) score++;
+
+            btn.classList.add(isCorrect ? 'correct-anim' : 'wrong-anim');
+            
+            // Show Explanation
+            const box = document.getElementById('explanation-box');
+            const title = document.getElementById('status-title');
+            const icon = document.getElementById('status-icon');
+            const content = document.getElementById('explanation-content');
+
+            box.classList.remove('hidden');
+            title.innerText = isCorrect ? "Jawaban Benar!" : "Belum Tepat";
+            title.className = `font-bold text-xl ${isCorrect ? 'text-green-400' : 'text-red-400'}`;
+            icon.innerText = isCorrect ? "✨" : "💡";
+            content.innerHTML = `<p class="font-bold text-white mb-2">Penjelasan Lengkap:</p>${data.e}`;
+            
+            document.getElementById('score-text').innerText = `${Math.round((score / (currentQ + 1)) * 100)}%`;
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if(currentQ < bankSoal.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = `100%`;
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
